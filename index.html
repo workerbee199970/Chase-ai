@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ask Chase | Rolling Wheel Designs</title>
+  <style>
+    *{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#0d0d0d;color:#fff;min-height:100vh;display:grid;place-items:center;padding:20px}
+    .app{width:min(760px,100%);background:#181818;border:1px solid #333;border-radius:18px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.4)}
+    header{padding:22px 24px;background:#f28c00;color:#111} header h1{margin:0;font-size:28px} header p{margin:6px 0 0;font-weight:600}
+    #chat{height:480px;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:12px}
+    .msg{max-width:84%;padding:12px 14px;border-radius:14px;line-height:1.42;white-space:pre-wrap}.assistant{align-self:flex-start;background:#292929}.user{align-self:flex-end;background:#f28c00;color:#111;font-weight:600}
+    form{display:flex;gap:10px;padding:16px;border-top:1px solid #333;background:#121212} input{flex:1;padding:14px;border-radius:10px;border:1px solid #444;background:#202020;color:#fff;font-size:16px} button{padding:0 20px;border:0;border-radius:10px;background:#f28c00;color:#111;font-weight:800;cursor:pointer} button:disabled{opacity:.55;cursor:not-allowed}
+    .note{padding:0 18px 16px;color:#aaa;font-size:12px;text-align:center}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header><h1>Ask Chase</h1><p>Rolling Wheel Designs customer information assistant</p></header>
+    <section id="chat" aria-live="polite"></section>
+    <form id="form">
+      <input id="question" maxlength="1200" autocomplete="off" placeholder="Ask about postcards, placards, business cards…" aria-label="Question" />
+      <button id="send" type="submit">Send</button>
+    </form>
+    <div class="note">Chase answers from approved Rolling Wheel information. Call 203-540-2495 for personal assistance.</div>
+  </main>
+<script>
+  const chat = document.querySelector('#chat');
+  const form = document.querySelector('#form');
+  const input = document.querySelector('#question');
+  const send = document.querySelector('#send');
+  const history = [];
+
+  function add(role, text){
+    const div=document.createElement('div');
+    div.className=`msg ${role}`;
+    div.textContent=text;
+    chat.appendChild(div);
+    chat.scrollTop=chat.scrollHeight;
+  }
+
+  add('assistant', "Hello, I'm Chase. What can I help you with today?");
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const message=input.value.trim();
+    if(!message) return;
+    add('user', message);
+    input.value=''; send.disabled=true;
+    const pending=document.createElement('div'); pending.className='msg assistant'; pending.textContent='Thinking…'; chat.appendChild(pending);
+    try{
+      const res=await fetch('/.netlify/functions/chase',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({message,history})
+      });
+      const data=await res.json();
+      pending.remove();
+      if(!res.ok) throw new Error(data.error || 'Unable to answer.');
+      add('assistant',data.answer);
+      history.push({role:'user',content:message},{role:'assistant',content:data.answer});
+      if(history.length>16) history.splice(0,history.length-16);
+    }catch(err){
+      pending.remove(); add('assistant',err.message || 'Chase could not answer right now.');
+    }finally{send.disabled=false;input.focus()}
+  });
+</script>
+</body>
+</html>
