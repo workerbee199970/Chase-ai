@@ -2,33 +2,434 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#080808" />
   <title>Ask Chase | Rolling Wheel Designs</title>
   <style>
-    *{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#0d0d0d;color:#fff;min-height:100vh;display:grid;place-items:center;padding:20px}
-    .app{width:min(760px,100%);background:#181818;border:1px solid #333;border-radius:18px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.4)}
-    header{padding:22px 24px;background:#f28c00;color:#111} header h1{margin:0;font-size:28px} header p{margin:6px 0 0;font-weight:600}
-    #chat{height:480px;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:12px}
-    .msg{max-width:84%;padding:12px 14px;border-radius:14px;line-height:1.42;white-space:pre-wrap}.assistant{align-self:flex-start;background:#292929}.user{align-self:flex-end;background:#f28c00;color:#111;font-weight:600}
-    form{display:flex;gap:10px;padding:16px;border-top:1px solid #333;background:#121212} input{flex:1;padding:14px;border-radius:10px;border:1px solid #444;background:#202020;color:#fff;font-size:16px} button{padding:0 20px;border:0;border-radius:10px;background:#f28c00;color:#111;font-weight:800;cursor:pointer} button:disabled{opacity:.55;cursor:not-allowed}
-    .note{padding:0 18px 16px;color:#aaa;font-size:12px;text-align:center}
+    :root{
+      --orange:#ff8a00;
+      --orange2:#ff5e00;
+      --ink:#070707;
+      --panel:#101010;
+      --panel2:#181818;
+      --line:rgba(255,138,0,.35);
+      --muted:#a8a8a8;
+      --white:#fff;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+      color:#fff;
+      background:
+        radial-gradient(circle at 50% 26%,rgba(255,112,0,.12),transparent 30%),
+        linear-gradient(180deg,#070707 0%,#0b0b0b 48%,#050505 100%);
+      overflow-x:hidden;
+    }
+    button,input{font:inherit}
+    button{touch-action:manipulation}
+    .site-header{
+      position:relative;z-index:20;
+      height:74px;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 clamp(20px,4vw,64px);
+      border-bottom:1px solid rgba(255,255,255,.08);
+      background:rgba(5,5,5,.78);
+      backdrop-filter:blur(14px);
+    }
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800}
+    .logo{
+      width:42px;height:42px;border:2px solid var(--orange);border-radius:50%;
+      display:grid;place-items:center;color:var(--orange);font-size:16px;
+      box-shadow:0 0 22px rgba(255,138,0,.16);
+    }
+    .brand-name{font-size:clamp(16px,2vw,20px)}
+    .help{color:#c7c7c7;text-decoration:none;display:flex;align-items:center;gap:8px}
+    .help-icon{width:24px;height:24px;border:1px solid #777;border-radius:50%;display:grid;place-items:center}
+    .contact-actions{display:flex;align-items:center;gap:10px}
+    .contact-link{
+      color:#e8e8e8;text-decoration:none;display:flex;align-items:center;gap:7px;
+      padding:9px 12px;border:1px solid rgba(255,138,0,.35);border-radius:999px;
+      background:rgba(255,255,255,.025);transition:.2s ease;
+    }
+    .contact-link:hover{border-color:var(--orange);background:rgba(255,138,0,.08);transform:translateY(-1px)}
+    .contact-icon{color:var(--orange);font-size:16px}
+
+    .page{
+      position:relative;
+      min-height:calc(100vh - 74px);
+      padding:52px 20px 40px;
+      isolation:isolate;
+    }
+    .glow-line{
+      position:absolute;left:-15%;right:-15%;top:225px;height:190px;z-index:-4;
+      border-top:2px solid rgba(255,126,0,.52);
+      border-radius:50%;
+      filter:drop-shadow(0 0 12px rgba(255,126,0,.7));
+      transform:rotate(-2deg);
+      opacity:.72;
+    }
+    .glow-line::before,.glow-line::after{
+      content:"";position:absolute;inset:20px 0 auto;height:120px;border-top:1px solid rgba(255,112,0,.24);border-radius:50%;
+    }
+    .glow-line::after{inset:44px 0 auto;opacity:.6}
+
+    .hero{text-align:center;position:relative;z-index:5;max-width:920px;margin:0 auto 22px}
+    .hero h1{
+      margin:0;
+      font-size:clamp(48px,7vw,86px);
+      line-height:.98;
+      letter-spacing:-.055em;
+      font-weight:900;
+    }
+    .hero h1 span{color:var(--orange)}
+    .spark{color:var(--orange);font-size:.42em;vertical-align:top;margin-left:8px}
+    .hero p{margin:16px auto 0;color:#bdbdbd;font-size:clamp(16px,2vw,21px);max-width:700px;line-height:1.45}
+
+    .stage{
+      position:relative;
+      max-width:1260px;
+      margin:0 auto;
+      min-height:650px;
+      display:grid;
+      place-items:start center;
+    }
+
+    /* Moving product artifacts */
+    .artifact{
+      position:absolute;
+      z-index:1;
+      color:white;
+      background:linear-gradient(145deg,#1b1b1b,#080808);
+      border:1px solid rgba(255,138,0,.48);
+      box-shadow:0 22px 60px rgba(0,0,0,.55),0 0 30px rgba(255,112,0,.09);
+      overflow:hidden;
+      pointer-events:none;
+      will-change:transform;
+    }
+    .artifact::after{
+      content:"";position:absolute;inset:-40%;
+      background:linear-gradient(110deg,transparent 36%,rgba(255,255,255,.08) 48%,transparent 60%);
+      animation:shine 8s linear infinite;
+    }
+    .artifact .rw{color:var(--orange);font-weight:900}
+    .postcard{
+      width:245px;height:155px;left:1%;top:32px;border-radius:12px;
+      padding:22px;transform:rotate(-9deg);
+      animation:floatA 9s ease-in-out infinite;
+    }
+    .postcard h3{font-size:26px;line-height:.94;margin:8px 0;color:#f5f5f5}
+    .postcard small{color:#d0d0d0}
+    .business-card{
+      width:265px;height:150px;left:0;top:300px;border-radius:16px;
+      padding:23px;transform:rotate(6deg);
+      animation:floatB 11s ease-in-out infinite;
+    }
+    .business-card .name{font-weight:800;font-size:17px;margin-top:22px}
+    .business-card .details{font-size:12px;color:#bababa;line-height:1.65}
+    .yard-sign{
+      width:220px;height:170px;right:1%;top:315px;border-radius:8px;
+      padding:22px;text-align:center;transform:rotate(7deg);
+      animation:floatC 10s ease-in-out infinite;
+    }
+    .yard-sign h3{font-size:34px;line-height:.95;margin:16px 0 7px}
+    .yard-sign::before,.yard-sign::after{
+      content:"";position:absolute;bottom:-58px;width:5px;height:64px;background:#777;
+    }
+    .yard-sign::before{left:48px}.yard-sign::after{right:48px}
+    .banner{
+      width:285px;height:142px;right:0;top:48px;border-radius:5px;
+      padding:28px 26px;text-align:center;transform:rotate(5deg);
+      clip-path:polygon(2% 8%,98% 0,95% 92%,0 100%);
+      animation:floatD 12s ease-in-out infinite;
+    }
+    .banner h3{font-size:25px;margin:4px 0}
+    .banner p{margin:0;color:#bbb;letter-spacing:.18em;font-size:11px}
+
+    .chat-card{
+      position:relative;z-index:8;
+      width:min(720px,100%);
+      margin-top:20px;
+      border:1px solid rgba(255,138,0,.55);
+      border-radius:20px;
+      overflow:hidden;
+      background:rgba(12,12,12,.96);
+      box-shadow:0 35px 90px rgba(0,0,0,.65),0 0 45px rgba(255,112,0,.12);
+    }
+    .chat-head{
+      min-height:88px;
+      display:flex;align-items:center;justify-content:space-between;gap:16px;
+      padding:18px 24px;
+      color:#111;
+      background:linear-gradient(110deg,#ff9700,#f26a00);
+    }
+    .chase-id{display:flex;align-items:center;gap:13px}
+    .chase-avatar{
+      width:46px;height:46px;border:2px solid #111;border-radius:50%;display:grid;place-items:center;
+      font-weight:900;font-size:22px;
+    }
+    .chase-title strong{font-size:21px;display:block}
+    .chase-title small{font-weight:600}
+    .voice-badge{
+      display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.45);
+      border-radius:999px;padding:10px 13px;color:white;font-size:13px;background:rgba(255,255,255,.08)
+    }
+    .status-dot{width:9px;height:9px;border-radius:50%;background:#32d267;box-shadow:0 0 12px #32d267}
+
+    #chat{
+      height:390px;
+      overflow:auto;
+      padding:24px;
+      display:flex;
+      flex-direction:column;
+      gap:13px;
+      scrollbar-width:thin;
+      scrollbar-color:#555 transparent;
+    }
+    .msg{
+      max-width:82%;
+      padding:12px 15px;
+      border-radius:15px;
+      line-height:1.45;
+      white-space:pre-wrap;
+      font-size:15px;
+      box-shadow:0 7px 18px rgba(0,0,0,.16);
+    }
+    .assistant{align-self:flex-start;background:linear-gradient(145deg,#292929,#202020)}
+    .user{align-self:flex-end;background:linear-gradient(135deg,#ff9000,#eb6200);color:#fff;font-weight:700}
+    .quick-actions{
+      display:flex;gap:10px;flex-wrap:wrap;
+      padding:0 24px 15px;
+    }
+    .quick{
+      border:1px solid rgba(255,138,0,.52);
+      background:#111;
+      color:#eee;
+      border-radius:999px;
+      padding:9px 14px;
+      cursor:pointer;
+      transition:.2s ease;
+    }
+    .quick:hover{transform:translateY(-2px);background:#1b1b1b;box-shadow:0 8px 20px rgba(255,112,0,.1)}
+    .quick span{color:var(--orange);margin-right:7px}
+
+    .composer-wrap{border-top:1px solid rgba(255,255,255,.09);padding:16px 18px 10px}
+    form{display:flex;align-items:center;gap:10px}
+    .input-shell{
+      flex:1;display:flex;align-items:center;
+      border:1px solid #626262;border-radius:14px;background:#181818;overflow:hidden;
+      transition:.2s ease;
+    }
+    .input-shell:focus-within{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,138,0,.11)}
+    input{
+      min-width:0;flex:1;background:transparent;border:0;color:#fff;padding:15px 16px;font-size:16px;outline:0
+    }
+    .mic-btn,.send-btn{
+      border:0;cursor:pointer;display:grid;place-items:center;flex:0 0 auto;
+      transition:.2s ease;
+    }
+    .mic-btn{
+      width:46px;height:46px;border-radius:50%;margin-right:5px;
+      color:#fff;background:#0b0b0b;border:1px solid rgba(255,138,0,.6);
+    }
+    .mic-btn:hover,.mic-btn.listening{transform:scale(1.05);box-shadow:0 0 0 7px rgba(255,138,0,.12),0 0 25px rgba(255,112,0,.28)}
+    .mic-btn.listening{background:#9c2600;animation:pulse 1.1s infinite}
+    .send-btn{
+      width:55px;height:50px;border-radius:13px;color:white;
+      background:linear-gradient(135deg,#ff9400,#ed6200);
+      box-shadow:0 8px 20px rgba(255,112,0,.18);
+    }
+    .send-btn:hover{transform:translateY(-2px)}
+    .send-btn:disabled{opacity:.55;cursor:not-allowed}
+    .mic-tip{font-size:12px;color:#bdbdbd;text-align:right;margin:8px 4px 0}
+    .mic-tip strong{color:var(--orange)}
+    .note{text-align:center;color:#888;font-size:11px;padding:0 18px 14px}
+    .phone-number,.text-link{color:var(--orange);text-decoration:none;font-weight:700}
+    .phone-number:hover,.text-link:hover{text-decoration:underline}
+
+    .features{
+      position:relative;z-index:7;
+      max-width:900px;margin:6px auto 0;
+      display:grid;grid-template-columns:repeat(3,1fr);
+      gap:1px;
+      border-top:1px solid rgba(255,255,255,.07);
+    }
+    .feature{padding:25px 26px;text-align:center}
+    .feature+.feature{border-left:1px solid rgba(255,255,255,.09)}
+    .feature-icon{font-size:31px;color:var(--orange);margin-bottom:7px}
+    .feature h3{margin:0 0 7px;font-size:17px}
+    .feature p{margin:0;color:#999;font-size:13px;line-height:1.45}
+    footer{text-align:center;color:#666;font-size:12px;padding:26px 10px 4px}
+
+    @keyframes floatA{0%,100%{transform:translate3d(0,0,0) rotate(-9deg)}50%{transform:translate3d(18px,-18px,0) rotate(-5deg)}}
+    @keyframes floatB{0%,100%{transform:translate3d(0,0,0) rotate(6deg)}50%{transform:translate3d(14px,22px,0) rotate(2deg)}}
+    @keyframes floatC{0%,100%{transform:translate3d(0,0,0) rotate(7deg)}50%{transform:translate3d(-16px,-18px,0) rotate(3deg)}}
+    @keyframes floatD{0%,100%{transform:translate3d(0,0,0) rotate(5deg)}50%{transform:translate3d(-20px,15px,0) rotate(2deg)}}
+    @keyframes shine{0%{transform:translateX(-60%) rotate(8deg)}100%{transform:translateX(60%) rotate(8deg)}}
+    @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,92,0,.45)}50%{box-shadow:0 0 0 12px rgba(255,92,0,0)}}
+
+    @media (max-width:1100px){
+      .artifact{opacity:.34;transform:scale(.84)}
+      .postcard,.business-card{left:-70px}
+      .banner,.yard-sign{right:-70px}
+    }
+    @media (max-width:760px){
+      .site-header{height:64px;padding:0 16px}
+      .brand-name{font-size:15px}.logo{width:36px;height:36px}
+      .contact-actions{gap:6px}
+      .contact-link{padding:7px 9px;font-size:13px}
+      .page{padding:34px 12px 28px}
+      .hero h1{font-size:50px}
+      .hero p{font-size:15px;padding:0 12px}
+      .stage{min-height:auto}
+      .artifact{display:none}
+      .chat-card{margin-top:14px;border-radius:17px}
+      .chat-head{padding:15px 16px;min-height:76px}
+      .chase-avatar{width:39px;height:39px}
+      .chase-title strong{font-size:18px}
+      .voice-badge{padding:8px 10px;font-size:11px}
+      #chat{height:390px;padding:17px}
+      .msg{max-width:90%;font-size:14px}
+      .quick-actions{padding:0 16px 13px;gap:7px}
+      .quick{font-size:13px;padding:8px 11px}
+      .composer-wrap{padding:12px}
+      .send-btn{width:50px}
+      .features{grid-template-columns:1fr;margin-top:18px}
+      .feature+.feature{border-left:0;border-top:1px solid rgba(255,255,255,.08)}
+      .feature{padding:18px}
+      .glow-line{top:190px}
+    }
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation:none!important;scroll-behavior:auto!important}
+    }
   </style>
 </head>
 <body>
-  <main class="app">
-    <header><h1>Ask Chase</h1><p>Rolling Wheel Designs customer information assistant</p></header>
-    <section id="chat" aria-live="polite"></section>
-    <form id="form">
-      <input id="question" maxlength="1200" autocomplete="off" placeholder="Ask about postcards, placards, business cards…" aria-label="Question" />
-      <button id="send" type="submit">Send</button>
-    </form>
-    <div class="note">Chase answers from approved Rolling Wheel information. Call 203-540-2495 for personal assistance.</div>
+  <header class="site-header">
+    <div class="brand">
+      <div class="logo">RW</div>
+      <div class="brand-name">Rolling Wheel Designs</div>
+    </div>
+    <div class="contact-actions">
+      <a class="contact-link" href="tel:+12035402495" aria-label="Call Rolling Wheel Designs">
+        <span class="contact-icon">☎</span><span>Call</span>
+      </a>
+      <a class="contact-link" href="sms:+12035402495" aria-label="Text Rolling Wheel Designs">
+        <span class="contact-icon">✉</span><span>Text</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="glow-line" aria-hidden="true"></div>
+
+    <section class="hero">
+      <h1>Ask <span>Chase</span><b class="spark">✦</b></h1>
+      <p>Quick answers about postcards, placards, business cards, yard signs, and magnets.</p>
+    </section>
+
+    <section class="stage">
+      <div class="artifact postcard" aria-hidden="true">
+        <div class="rw">RW • POSTCARD</div>
+        <h3>GRAND<br>OPENING</h3>
+        <small>Bold mail that gets noticed.</small>
+      </div>
+
+      <div class="artifact business-card" aria-hidden="true">
+        <div class="rw">RW</div>
+        <div class="name">ROLLING WHEEL DESIGNS</div>
+        <div class="details">Postcards • Placards • Business Cards<br><a class="phone-number" href="tel:+12035402495">203-540-2495</a></div>
+      </div>
+
+      <div class="artifact banner" aria-hidden="true">
+        <div class="rw">RW</div>
+        <h3>Rolling Wheel Designs</h3>
+        <p>PRINT • SIGNS • MORE</p>
+      </div>
+
+      <div class="artifact yard-sign" aria-hidden="true">
+        <div class="rw">RW SIGN</div>
+        <h3>NOW<br>OPEN</h3>
+        <small>COME ON IN!</small>
+      </div>
+
+      <article class="chat-card" aria-label="Ask Chase assistant">
+        <div class="chat-head">
+          <div class="chase-id">
+            <div class="chase-avatar">C</div>
+            <div class="chase-title">
+              <strong>Chase</strong>
+              <small>AI Assistant for Rolling Wheel Designs</small>
+            </div>
+          </div>
+          <div class="voice-badge"><span>🎙</span> Voice enabled <i class="status-dot"></i></div>
+        </div>
+
+        <section id="chat" aria-live="polite"></section>
+
+        <div class="quick-actions" aria-label="Suggested questions">
+          <button class="quick" type="button" data-question="Tell me about your postcard services."><span>▣</span>Postcards</button>
+          <button class="quick" type="button" data-question="Tell me about your yard signs."><span>▧</span>Yard Signs</button>
+          <button class="quick" type="button" data-question="Tell me about your magnets."><span>◉</span>Magnets</button>
+        </div>
+
+        <div class="composer-wrap">
+          <form id="form">
+            <div class="input-shell">
+              <input id="question" maxlength="1200" autocomplete="off"
+                placeholder="Ask about postcards, placards, business cards…"
+                aria-label="Question for Chase" />
+              <button class="mic-btn" id="mic" type="button" aria-label="Ask by voice" title="Tap to ask by voice">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 1 0-8 0v5a4 4 0 0 0 4 4Z" stroke="currentColor" stroke-width="2"/>
+                  <path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+            <button class="send-btn" id="send" type="submit" aria-label="Send question">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m22 2-7 20-4-9-9-4 20-7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M22 2 11 13" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </button>
+          </form>
+          <div class="mic-tip" id="micStatus"><strong>Tip:</strong> Tap the microphone to ask by voice.</div>
+        </div>
+
+        <div class="note">Chase answers from approved Rolling Wheel information. Call <a class="phone-number" href="tel:+12035402495">203-540-2495</a> or <a class="text-link" href="sms:+12035402495">text us</a> for personal assistance.</div>
+      </article>
+    </section>
+
+    <section class="features">
+      <div class="feature">
+        <div class="feature-icon">▣</div>
+        <h3>Quick Answers</h3>
+        <p>Get fast, reliable answers from Chase.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">▤</div>
+        <h3>Product Knowledge</h3>
+        <p>Learn about products, options, and ordering.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">◉</div>
+        <h3>Human Support</h3>
+        <p><a class="phone-number" href="tel:+12035402495">Call 203-540-2495</a> or <a class="text-link" href="sms:+12035402495">send a text</a>.</p>
+      </div>
+    </section>
+
+    <footer>© 2026 Rolling Wheel Designs. All rights reserved.</footer>
   </main>
+
 <script>
   const chat = document.querySelector('#chat');
   const form = document.querySelector('#form');
   const input = document.querySelector('#question');
   const send = document.querySelector('#send');
+  const mic = document.querySelector('#mic');
+  const micStatus = document.querySelector('#micStatus');
   const history = [];
 
   function add(role, text){
@@ -41,16 +442,22 @@
 
   add('assistant', "Hello, I'm Chase. What can I help you with today?");
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const message=input.value.trim();
+  async function ask(message){
+    message=String(message||'').trim();
     if(!message) return;
     add('user', message);
-    input.value=''; send.disabled=true;
-    const pending=document.createElement('div'); pending.className='msg assistant'; pending.textContent='Thinking…'; chat.appendChild(pending);
+    input.value='';
+    send.disabled=true;
+    const pending=document.createElement('div');
+    pending.className='msg assistant';
+    pending.textContent='Thinking…';
+    chat.appendChild(pending);
+    chat.scrollTop=chat.scrollHeight;
+
     try{
       const res=await fetch('/.netlify/functions/chase',{
-        method:'POST', headers:{'Content-Type':'application/json'},
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
         body:JSON.stringify({message,history})
       });
       const data=await res.json();
@@ -60,9 +467,64 @@
       history.push({role:'user',content:message},{role:'assistant',content:data.answer});
       if(history.length>16) history.splice(0,history.length-16);
     }catch(err){
-      pending.remove(); add('assistant',err.message || 'Chase could not answer right now.');
-    }finally{send.disabled=false;input.focus()}
+      pending.remove();
+      add('assistant',err.message || 'Chase could not answer right now.');
+    }finally{
+      send.disabled=false;
+      input.focus();
+    }
+  }
+
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    ask(input.value);
   });
+
+  document.querySelectorAll('.quick').forEach(btn=>{
+    btn.addEventListener('click',()=>ask(btn.dataset.question));
+  });
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let listening = false;
+
+  if(SpeechRecognition){
+    recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.continuous = false;
+
+    recognition.onstart = () => {
+      listening = true;
+      mic.classList.add('listening');
+      micStatus.innerHTML = '<strong>Listening…</strong> Speak your question.';
+    };
+    recognition.onresult = event => {
+      const transcript = event.results[0][0].transcript;
+      input.value = transcript;
+      micStatus.innerHTML = '<strong>Heard:</strong> ' + transcript;
+      input.focus();
+    };
+    recognition.onerror = event => {
+      micStatus.innerHTML = '<strong>Microphone:</strong> ' +
+        (event.error === 'not-allowed'
+          ? 'Permission was denied. Allow microphone access in your browser.'
+          : 'I could not hear you clearly. Please try again.');
+    };
+    recognition.onend = () => {
+      listening = false;
+      mic.classList.remove('listening');
+    };
+
+    mic.addEventListener('click',()=>{
+      if(listening) recognition.stop();
+      else recognition.start();
+    });
+  } else {
+    mic.addEventListener('click',()=>{
+      micStatus.innerHTML='<strong>Voice input:</strong> This browser does not support speech recognition. Try Chrome on Android or a supported mobile browser.';
+    });
+  }
 </script>
 </body>
 </html>
