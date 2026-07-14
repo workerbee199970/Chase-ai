@@ -1,5 +1,3 @@
-const ALLOWED_ORIGIN = process.env.SITE_ORIGIN || "*";
-
 const CHASE_INSTRUCTIONS = `
 You are Chase, the customer assistant for Rolling Wheel Designs.
 
@@ -60,11 +58,10 @@ function json(statusCode, body) {
     statusCode,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+      "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Headers": "Content-Type",
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
     },
     body: JSON.stringify(body),
   };
@@ -72,7 +69,7 @@ function json(statusCode, body) {
 
 export async function handler(event) {
   if (event.httpMethod === "OPTIONS") return json(204, {});
-  if (event.httpMethod !== "POST") return json(405, { error: "Method not allowed" });
+  if (event.httpMethod !== "POST") return json(405, { error: "Method not allowed." });
 
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return json(500, { error: "Chase is not configured yet." });
@@ -85,46 +82,51 @@ export async function handler(event) {
   }
 
   const message = String(payload.message || "").trim();
-  const history = Array.isArray(payload.history) ? payload.history.slice(-8) : [];
-
   if (!message) return json(400, { error: "Please enter a question." });
-  if (message.length > 1200) return json(400, { error: "Please shorten the question." });
-
-  const safeHistory = history
-    .filter((item) => item && ["user", "assistant"].includes(item.role))
-    .map((item) => ({
-      role: item.role,
-      content: String(item.content || "").slice(0, 1200),
-    }));
 
   try {
-    const response = await fetch("https://api.openai.com/v1/responses", {
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${apiKey}`,
+        Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-5-mini",
-        instructions: CHASE_INSTRUCTIONS,
-        input: [...safeHistory, { role: "user", content: message }],
-        max_output_tokens: 300,
-        store: false,
+        model: "gpt-4o-mini",
+        messages: [
+          { role: "system", content: CHASE_INSTRUCTIONS },
+          { role: "user", content: message }
+        ],
+        max_tokens: 300,
+        temperature: 0.2
       }),
     });
 
     const data = await response.json();
+
     if (!response.ok) {
-      console.error("OpenAI error", response.status, data?.error?.message);
-      return json(502, { error: "Chase could not answer right now." });
+      const type = data?.error?.type || "api_error";
+      const errorMessage = data?.error?.message || "Unknown OpenAI error";
+      console.error("OpenAI error:", response.status, type, errorMessage);
+
+      if (response.status === 401) {
+        return json(502, { error: "The OpenAI key is invalid. Please replace it in Netlify." });
+      }
+      if (response.status === 429) {
+        return json(502, { error: "OpenAI billing or usage limits are blocking Chase right now." });
+      }
+      if (response.status === 403) {
+        return json(502, { error: "The OpenAI key does not have permission to use the selected model." });
+      }
+      return json(502, { error: `OpenAI connection error: ${type}.` });
     }
 
-    const answer = data.output_text?.trim();
-    if (!answer) return json(502, { error: "Chase returned an empty answer." });
+    const answer = data?.choices?.[0]?.message?.content?.trim();
+    if (!answer) return json(502, { error: "Chase received an empty answer." });
 
     return json(200, { answer });
   } catch (error) {
-    console.error("Function error", error);
-    return json(500, { error: "Chase could not answer right now." });
+    console.error("Function error:", error);
+    return json(500, { error: "Chase could not connect to OpenAI." });
   }
 }
