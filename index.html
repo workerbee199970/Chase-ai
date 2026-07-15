@@ -15,6 +15,8 @@
       --line:rgba(255,138,0,.35);
       --muted:#a8a8a8;
       --white:#fff;
+      --bg-skyline:url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Downtown%20Bridgeport,%20Connecticut%20%28cropped%29.jpg");
+      --bg-route8:url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Bridgeport%20Skyline%20from%20Route%208.jpg");
     }
     *{box-sizing:border-box}
     html{scroll-behavior:smooth}
@@ -27,6 +29,19 @@
         radial-gradient(circle at 50% 26%,rgba(255,112,0,.12),transparent 30%),
         linear-gradient(180deg,#070707 0%,#0b0b0b 48%,#050505 100%);
       overflow-x:hidden;
+      position:relative;
+    }
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      z-index:-20;
+      pointer-events:none;
+      background:
+        linear-gradient(180deg,rgba(3,3,3,.82),rgba(3,3,3,.94)),
+        var(--bg-skyline) center top / cover no-repeat;
+      opacity:.42;
+      filter:saturate(.9) contrast(1.05);
     }
     button,input{font:inherit}
     button{touch-action:manipulation}
@@ -76,7 +91,17 @@
     }
     .glow-line::after{inset:44px 0 auto;opacity:.6}
 
-    .hero{text-align:center;position:relative;z-index:5;max-width:920px;margin:0 auto 22px}
+    .hero{text-align:center;position:relative;z-index:5;max-width:980px;margin:0 auto 26px;padding:42px 24px 34px;border-radius:28px;overflow:hidden;border:1px solid rgba(255,138,0,.22);box-shadow:0 24px 70px rgba(0,0,0,.38)}
+    .hero::before{
+      content:"";position:absolute;inset:0;z-index:-2;
+      background:
+        linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,.82)),
+        var(--bg-skyline) center 46% / cover no-repeat;
+    }
+    .hero::after{
+      content:"";position:absolute;inset:0;z-index:-1;
+      background:radial-gradient(circle at 50% 20%,rgba(255,138,0,.2),transparent 38%);
+    }
     .hero h1{
       margin:0;
       font-size:clamp(48px,7vw,86px);
@@ -96,6 +121,25 @@
       display:grid;
       place-items:start center;
     }
+
+    .answer-nav{
+      position:relative;z-index:9;
+      max-width:980px;margin:0 auto 12px;
+      display:flex;justify-content:center;gap:10px;flex-wrap:wrap;
+    }
+    .answer-btn{
+      border:1px solid rgba(255,138,0,.48);
+      background:linear-gradient(145deg,rgba(26,26,26,.96),rgba(10,10,10,.96));
+      color:#f4f4f4;border-radius:999px;padding:11px 17px;
+      font-weight:750;letter-spacing:.015em;cursor:pointer;
+      box-shadow:0 8px 24px rgba(0,0,0,.28);transition:.2s ease;
+    }
+    .answer-btn:hover,.answer-btn:focus-visible{
+      transform:translateY(-2px);border-color:var(--orange);
+      background:rgba(255,138,0,.11);box-shadow:0 10px 26px rgba(255,112,0,.12);
+      outline:none;
+    }
+    .answer-btn.home-btn{background:linear-gradient(135deg,#ff9400,#ed6200);border-color:transparent}
 
     /* Moving product artifacts */
     .artifact{
@@ -270,6 +314,209 @@
     @keyframes shine{0%{transform:translateX(-60%) rotate(8deg)}100%{transform:translateX(60%) rotate(8deg)}}
     @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,92,0,.45)}50%{box-shadow:0 0 0 12px rgba(255,92,0,0)}}
 
+
+    .answer-nav{
+      position:sticky;
+      top:0;
+      z-index:18;
+      max-width:1050px;
+      margin:0 auto 34px;
+      padding:10px;
+      display:flex;
+      justify-content:center;
+      gap:9px;
+      flex-wrap:wrap;
+      border:1px solid rgba(255,138,0,.22);
+      border-radius:18px;
+      background:rgba(8,8,8,.88);
+      backdrop-filter:blur(14px);
+      box-shadow:0 14px 40px rgba(0,0,0,.32);
+    }
+    .answer-btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-height:43px;
+      padding:10px 16px;
+      border-radius:12px;
+      border:1px solid rgba(255,138,0,.36);
+      color:#f4f4f4;
+      background:#151515;
+      text-decoration:none;
+      font-size:13px;
+      font-weight:800;
+      letter-spacing:.035em;
+      transition:.2s ease;
+    }
+    .answer-btn:hover,.answer-btn:focus-visible{
+      color:#111;
+      background:linear-gradient(135deg,#ff9800,#ef6500);
+      border-color:transparent;
+      transform:translateY(-2px);
+      outline:none;
+    }
+    .home-btn{
+      color:#111;
+      background:linear-gradient(135deg,#ff9800,#ef6500);
+      border-color:transparent;
+    }
+
+    .website-content{
+      position:relative;
+      z-index:7;
+      max-width:1080px;
+      margin:0 auto 48px;
+      display:grid;
+      gap:22px;
+    }
+    .site-section{
+      scroll-margin-top:90px;
+      border:1px solid rgba(255,138,0,.22);
+      border-radius:22px;
+      padding:clamp(24px,4vw,44px);
+      background:
+        linear-gradient(145deg,rgba(25,25,25,.96),rgba(10,10,10,.96));
+      box-shadow:0 24px 65px rgba(0,0,0,.34);
+      overflow:hidden;
+      position:relative;
+    }
+    .site-section.photo-section{isolation:isolate}
+    .site-section.photo-section::after{
+      content:"";position:absolute;inset:0;z-index:-1;
+      background:
+        linear-gradient(90deg,rgba(10,10,10,.96),rgba(10,10,10,.72)),
+        var(--section-photo) center / cover no-repeat;
+      opacity:.48;
+    }
+    .site-section::before{
+      content:"";
+      position:absolute;
+      inset:0 auto 0 0;
+      width:4px;
+      background:linear-gradient(var(--orange),var(--orange2));
+    }
+    .section-kicker{
+      margin:0 0 8px;
+      color:var(--orange);
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+    }
+    .site-section h2{
+      margin:0 0 14px;
+      font-size:clamp(28px,4vw,43px);
+      letter-spacing:-.035em;
+    }
+    .site-section .lead{
+      margin:0;
+      max-width:790px;
+      color:#bdbdbd;
+      line-height:1.7;
+      font-size:16px;
+    }
+    .service-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:14px;
+      margin-top:25px;
+    }
+    .service-card{
+      min-height:155px;
+      padding:21px;
+      border-radius:17px;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.025);
+      transition:.2s ease;
+    }
+    .service-card:hover{
+      transform:translateY(-4px);
+      border-color:rgba(255,138,0,.42);
+      background:rgba(255,138,0,.045);
+    }
+    .service-card .icon{
+      display:grid;
+      place-items:center;
+      width:43px;
+      height:43px;
+      margin-bottom:13px;
+      border-radius:12px;
+      color:var(--orange);
+      background:rgba(255,138,0,.1);
+      font-size:22px;
+    }
+    .service-card h3{margin:0 0 7px;font-size:18px}
+    .service-card p{margin:0;color:#999;font-size:13px;line-height:1.55}
+    .mission-quote{
+      max-width:900px;
+      margin:22px 0 0;
+      padding:22px 24px;
+      border-left:4px solid var(--orange);
+      border-radius:0 15px 15px 0;
+      background:rgba(255,138,0,.06);
+      color:#f5f5f5;
+      font-size:clamp(19px,2.6vw,27px);
+      line-height:1.45;
+      font-weight:750;
+    }
+    .location-row,.price-row{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:20px;
+      align-items:stretch;
+      margin-top:23px;
+    }
+    .info-panel{
+      border-radius:17px;
+      padding:23px;
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .info-panel strong{display:block;color:var(--orange);font-size:18px;margin-bottom:8px}
+    .info-panel p{margin:0;color:#aaa;line-height:1.6}
+    .contact-panel{
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:10px;
+    }
+    .large-action{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:9px;
+      min-height:48px;
+      border-radius:13px;
+      text-decoration:none;
+      font-weight:850;
+      color:#111;
+      background:linear-gradient(135deg,#ff9700,#eb6200);
+      transition:.2s ease;
+    }
+    .large-action.secondary{
+      color:#fff;
+      border:1px solid rgba(255,138,0,.5);
+      background:#111;
+    }
+    .large-action:hover{transform:translateY(-2px)}
+    .price-note{
+      margin-top:18px;
+      padding:16px 18px;
+      border-radius:14px;
+      color:#ddd;
+      background:rgba(255,138,0,.07);
+      border:1px solid rgba(255,138,0,.2);
+    }
+    .chase-section{
+      max-width:1080px;
+      margin:0 auto;
+      padding-top:12px;
+      scroll-margin-top:90px;
+    }
+    .chase-intro{text-align:center;margin:0 auto 20px;max-width:680px}
+    .chase-intro h2{margin:0 0 8px;font-size:clamp(30px,4vw,46px)}
+    .chase-intro p{margin:0;color:#aaa;line-height:1.6}
+
     @media (max-width:1100px){
       .artifact{opacity:.34;transform:scale(.84)}
       .postcard,.business-card{left:-70px}
@@ -284,6 +531,8 @@
       .hero h1{font-size:50px}
       .hero p{font-size:15px;padding:0 12px}
       .stage{min-height:auto}
+      .answer-nav{gap:7px;margin-bottom:8px}
+      .answer-btn{font-size:12px;padding:9px 11px}
       .artifact{display:none}
       .chat-card{margin-top:14px;border-radius:17px}
       .chat-head{padding:15px 16px;min-height:76px}
@@ -296,7 +545,13 @@
       .quick{font-size:13px;padding:8px 11px}
       .composer-wrap{padding:12px}
       .send-btn{width:50px}
-      .features{grid-template-columns:1fr;margin-top:18px}
+      .answer-nav{position:relative;top:auto;border-radius:15px;margin-bottom:24px}
+      .answer-btn{flex:1 1 44%;font-size:12px;padding:9px 8px}
+      .website-content{gap:16px;margin-bottom:34px}
+      .site-section{padding:23px 20px;border-radius:18px}
+      .service-grid{grid-template-columns:1fr}
+      .location-row,.price-row{grid-template-columns:1fr}
+            .features{grid-template-columns:1fr;margin-top:18px}
       .feature+.feature{border-left:0;border-top:1px solid rgba(255,255,255,.08)}
       .feature{padding:18px}
       .glow-line{top:190px}
@@ -325,11 +580,91 @@
   <main class="page">
     <div class="glow-line" aria-hidden="true"></div>
 
-    <section class="hero">
+    <section class="hero" id="home">
       <h1>Ask <span>Chase</span><b class="spark">✦</b></h1>
       <p>Quick answers about postcards, placards, business cards, yard signs, and magnets.</p>
     </section>
 
+    <nav class="answer-nav" aria-label="Website navigation">
+      <a class="answer-btn home-btn" href="#home">HOME</a>
+      <a class="answer-btn" href="#what-we-do">WHAT WE DO</a>
+      <a class="answer-btn" href="#mission">MISSION STATEMENT</a>
+      <a class="answer-btn" href="#location">WHERE WE ARE</a>
+      <a class="answer-btn" href="#pricing">HOW MUCH</a>
+      <a class="answer-btn" href="#ask-chase">ASK CHASE</a>
+    </nav>
+
+    <div class="website-content">
+      <section class="site-section" id="what-we-do">
+        <p class="section-kicker">Our Services</p>
+        <h2>What We Do</h2>
+        <p class="lead">Rolling Wheel Designs helps businesses get noticed through practical printed marketing. Bulk postcard marketing is our flagship specialty, supported by placards, business cards, yard signs, magnets, and selected banner solutions.</p>
+        <div class="service-grid">
+          <article class="service-card">
+            <div class="icon">✉</div>
+            <h3>Bulk Postcards</h3>
+            <p>Campaign-focused postcard design and mailing support. Five hundred postcards is considered a small order.</p>
+          </article>
+          <article class="service-card">
+            <div class="icon">▣</div>
+            <h3>Placards & Signs</h3>
+            <p>Delivery-driver placards, standard 8.5 × 11 placards, yard signs, and other visibility products.</p>
+          </article>
+          <article class="service-card">
+            <div class="icon">◆</div>
+            <h3>Business Materials</h3>
+            <p>Business cards, magnets, and selected banners designed to support everyday promotion.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="site-section photo-section" id="mission" style="--section-photo:var(--bg-route8)">
+        <p class="section-kicker">Why We Work</p>
+        <h2>Mission Statement</h2>
+        <p class="lead">We focus on dependable service, clear communication, and practical marketing support for local businesses.</p>
+        <div class="mission-quote">“We may not become the largest company in our market, but every day we will work to become one of the most trusted.”</div>
+      </section>
+
+      <section class="site-section photo-section" id="location" style="--section-photo:var(--bg-skyline)">
+        <p class="section-kicker">Local Service</p>
+        <h2>Where We Are</h2>
+        <p class="lead">Rolling Wheel Designs is based in Bridgeport, Connecticut. Contact us directly to discuss service availability, pickup, shipping, or project arrangements.</p>
+        <div class="location-row">
+          <div class="info-panel">
+            <strong>Bridgeport, Connecticut</strong>
+            <p>Serving customers from our Bridgeport base. Product delivery, pickup, shipping, and campaign details are confirmed according to each order.</p>
+          </div>
+          <div class="info-panel contact-panel">
+            <a class="large-action" href="tel:+12035402495">☎ Call 203-540-2495</a>
+            <a class="large-action secondary" href="sms:+12035402495">✉ Send a Text</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="site-section" id="pricing">
+        <p class="section-kicker">Pricing</p>
+        <h2>How Much?</h2>
+        <p class="lead">Rates are available upon request because price depends on the product, quantity, size, deadline, design needs, pickup or shipping, and campaign requirements.</p>
+        <div class="price-row">
+          <div class="info-panel">
+            <strong>What we need for a quote</strong>
+            <p>Product or service, quantity, size, deadline, pickup or shipping preference, budget, and any special instructions.</p>
+          </div>
+          <div class="info-panel contact-panel">
+            <a class="large-action" href="#ask-chase">Ask Chase</a>
+            <a class="large-action secondary" href="sms:+12035402495">Request a Quote by Text</a>
+          </div>
+        </div>
+        <div class="price-note">Any ROI example is educational only and is never a promise or guarantee of results.</div>
+      </section>
+    </div>
+
+    <section class="chase-section" id="ask-chase">
+      <div class="chase-intro">
+        <p class="section-kicker">Personalized Help</p>
+        <h2>Ask Chase</h2>
+        <p>Use Chase for a question that is not already answered above. You may type or tap the microphone on a supported phone browser.</p>
+      </div>
     <section class="stage">
       <div class="artifact postcard" aria-hidden="true">
         <div class="rw">RW • POSTCARD</div>
@@ -402,6 +737,8 @@
       </article>
     </section>
 
+    </section>
+
     <section class="features">
       <div class="feature">
         <div class="feature-icon">▣</div>
@@ -420,7 +757,9 @@
       </div>
     </section>
 
-    <footer>© 2026 Rolling Wheel Designs. All rights reserved.</footer>
+    <footer>© 2026 Rolling Wheel Designs. All rights reserved.<br>
+      <span style="color:#777">Bridgeport photography: Quintin Soloviev (CC BY 4.0) and Lima16 (CC BY-SA 4.0), via Wikimedia Commons.</span>
+    </footer>
   </main>
 
 <script>
